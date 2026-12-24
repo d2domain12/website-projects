@@ -4871,7 +4871,12 @@ function makeCore() {
 /* ============================================================
    3. RENDERER, ROOM LIGHT, EFFECTS, SOUND
    ============================================================ */
-const R = new T.WebGLRenderer({ canvas: $('gl'), alpha: true, antialias: true, powerPreference: 'high-performance' });
+let R;
+try { R = new T.WebGLRenderer({ canvas: $('gl'), alpha: true, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { // say so instead of leaving a dead menu
+  $('nm').textContent = opt.name; $('sim').hidden = true; layout(); ui0('This browser has 3D graphics turned off, so the game can\'t start. Open this page in Chrome on your phone, or turn on hardware acceleration in the browser settings.'); throw e;
+}
+function ui0(s) { document.querySelector('.modes').innerHTML = '<p style="padding-top:12px"></p>'; document.querySelector('.modes p').textContent = s; document.querySelectorAll('#menu .r button').forEach(b => b.hidden = true); }
 R.setClearColor(0, 0); R.autoClear = false; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
 const scene = new T.Scene(), eye = new T.PerspectiveCamera(50, 2, .05, 80), vm = new T.Scene(), vcam = new T.PerspectiveCamera(48, 2, .01, 4);
 scene.fog = new T.Fog(0x808080, 7, 34);
@@ -4911,6 +4916,7 @@ function sampleRoom() {
 function onCamera(on) { sim.visible = !on; room.r = room.g = room.b = .5; sampleRoom(); refreshEnv(); resizeGL(); }
 let prMax = Math.min(devicePixelRatio || 1, opt.lowq ? 1 : 2), pr = prMax;
 function resizeGL() {
+  if (!R) return;
   R.setPixelRatio(pr); R.setSize(stage.w, stage.h, false); eye.aspect = vcam.aspect = stage.w / stage.h; const f = cam.focal() * cam.zoom; eye.fov = 2 * Math.atan(stage.h / 2 / f) * 180 / Math.PI; eye.updateProjectionMatrix(); vcam.updateProjectionMatrix();
 }
 
