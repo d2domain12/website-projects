@@ -71,6 +71,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .s-neon .ic::before{opacity:.35}
 .s-neon .ic svg{filter:drop-shadow(0 0 3px var(--c))}
 .s-solid .ic{background:radial-gradient(110% 80% at 25% 0%,#ffffff70,transparent 55%),linear-gradient(155deg,var(--c),color-mix(in srgb,var(--c) 60%,var(--b)) 55%,color-mix(in srgb,var(--c) 45%,#000));box-shadow:inset 0 2px 1px #ffffff66,inset 0 -3px 0 #0004,0 7px 14px #0007}
+#phone.s-matte{--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--mut:#9b978f}
+.s-matte .ic{background:linear-gradient(160deg,#24262b,#0e0f12);border:1px solid #ffffff17;box-shadow:inset 0 1px 0 #ffffff14,0 6px 14px #0009;--ink:#d9d7d2;--cut:#17181c;--hot:var(--a)}
+.s-matte .ic::before{display:none}
+.s-matte .ic svg{width:60%;height:60%;filter:none}
+.s-matte .ic.tinted{--ink:var(--c)}
+.s-matte .big{background:none;color:var(--fg);font-weight:100}
+.s-matte .btn.on,.s-matte .btn.go,.s-matte .msg.me{background:var(--a);color:#0b0b0d}
+.s-matte .card h2,.s-matte .w small{letter-spacing:.24em}
 .sh-circle .ic{border-radius:50%}
 .sh-square .ic{border-radius:6px}
 .sh-hex .ic{border-radius:0;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
@@ -189,6 +197,7 @@ const ART={
 };
 const APPS={phone:['Phone','#2dffa0'],msg:['Messages','#38e8ff'],web:['Browser','#4f8bff'],cam:['Camera','#ff5bbd'],photo:['Gallery','#ffb347'],note:['Notes','#ffe25b'],clock:['Clock','#a35bff'],calc:['Calculator','#ff6b6b'],cal:['Calendar','#5bffd9'],music:['Music','#ff4fd8'],gear:['Customize','#9fb4ff']};
 const THEMES={
+  Stealth:{a:'#c2a46d',b:'#6b7280',bg:'#08090b',fg:'#e8e6e1',wall:'carbon',style:'matte'},
   Nebula:{a:'#38e8ff',b:'#a35bff',bg:'#05060f',fg:'#eef4ff',wall:'aurora',style:'glass'},
   Cyber:{a:'#ff2bd6',b:'#22f7ff',bg:'#0b0217',fg:'#ffeefd',wall:'grid',style:'neon'},
   Solar:{a:'#ffb020',b:'#ff4d5e',bg:'#120806',fg:'#fff3e6',wall:'aurora',style:'solid'},
@@ -196,7 +205,7 @@ const THEMES={
   Frost:{a:'#8fd8ff',b:'#c6b8ff',bg:'#101a2c',fg:'#ffffff',wall:'stars',style:'glass'}
 };
 const FONTS={System:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',Mono:'ui-monospace,"SF Mono",Menlo,Consolas,monospace',Rounded:'ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif',Serif:'ui-serif,Georgia,serif',Tech:'"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif'};
-const DEFAULTS={...THEMES.Nebula,theme:'Nebula',name:'Commander',os:'Aether OS',font:'System',shape:'squircle',cols:4,icon:58,r:22,blur:18,speed:.35,labels:true,clock:'line',h24:false,animate:true,sound:true,bright:100,pin:'',css:'',photo:'',widgets:{clock:true,weather:true,battery:true,note:true},
+const DEFAULTS={...THEMES.Stealth,theme:'Stealth',v:2,name:'',os:'Aether OS',font:'System',shape:'squircle',cols:4,icon:58,r:14,blur:18,speed:.35,labels:true,clock:'line',h24:false,animate:true,sound:true,bright:100,pin:'',css:'',photo:'',widgets:{clock:true,weather:true,battery:true,note:true},
   home:['msg','photo','note','clock','calc','cal','music'],dock:['phone','web','cam','gear'],edits:{},links:[],
   note:'',chat:[],shots:[],city:'',temp:''};
 const KEY='aether-os-v1';
@@ -210,6 +219,7 @@ function clean(raw){
     if(v===undefined||typeof v!==typeof s[k]||Array.isArray(v)!==Array.isArray(s[k])||v===null)continue;
     s[k]=v;
   }
+  if(raw.v!==2){Object.assign(s,THEMES.Stealth,{theme:'Stealth',v:2,r:14});if(s.name==='Commander')s.name=''}
   for(const k of['a','b','bg','fg'])if(!/^#[0-9a-f]{6}$/i.test(s[k]))s[k]=DEFAULTS[k];
   s.links=s.links.filter(l=>l&&/^l\d+$/.test(l.id)&&typeof l.name==='string'&&/^https?:\/\//i.test(l.url)).map(l=>({id:l.id,name:l.name,url:l.url}));
   const known=id=>Object.hasOwn(APPS,id)||s.links.some(l=>l.id===id);
@@ -247,6 +257,12 @@ function draw(t){
     const k=Math.max(w/img.width,ht/img.height);
     cx.drawImage(img,(w-img.width*k)/2,(ht-img.height*k)/2,img.width*k,img.height*k);
     cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(0,0,w,ht);return;
+  }
+  if(S.wall==='carbon'){
+    const g=cx.createRadialGradient(w*.8,0,0,w*.8,0,ht*.8);g.addColorStop(0,S.a+'24');g.addColorStop(1,S.a+'00');cx.fillStyle=g;cx.fillRect(0,0,w,ht);
+    cx.strokeStyle='rgba(255,255,255,.028)';cx.lineWidth=1;cx.beginPath();
+    for(let x=-ht;x<w;x+=7){cx.moveTo(x,ht);cx.lineTo(x+ht,0)}
+    cx.stroke();
   }
   if(S.wall==='aurora'){
     [[S.a,.2,.25],[S.b,.85,.6],[S.a,.4,.95]].forEach(([c,x,y],i)=>{
@@ -286,7 +302,7 @@ function apply(){
   for(const k of['a','b','bg','fg'])r.setProperty('--'+k,S[k]);
   r.setProperty('--r',S.r+'px');r.setProperty('--blur',S.blur+'px');r.setProperty('--cols',S.cols);
   r.setProperty('--icon',S.icon+'px');r.setProperty('--speed',S.speed+'s');r.setProperty('--font',FONTS[S.font]||FONTS.System);
-  const p=$('#phone');p.classList.remove('s-glass','s-neon','s-solid','sh-squircle','sh-circle','sh-square','sh-hex','nolabel');
+  const p=$('#phone');p.classList.remove('s-glass','s-neon','s-solid','s-matte','sh-squircle','sh-circle','sh-square','sh-hex','nolabel');
   p.classList.add('s-'+S.style,'sh-'+S.shape);p.classList.toggle('nolabel',!S.labels);
   $('#dim').style.opacity=(100-Math.min(100,Math.max(30,S.bright)))/100;
   $('#userCss').textContent=S.css;
@@ -302,7 +318,7 @@ function info(id){
   return{id,link,name:e.name||name,color:e.color||color,glyph:e.glyph||''};
 }
 function icon(a){
-  const i=h('span.ic');i.style.setProperty('--c',a.color);
+  const i=h(S.edits[a.id]?.color?'span.ic.tinted':'span.ic');i.style.setProperty('--c',a.color);
   if(a.glyph)i.append(h('span.glyph',{},a.glyph));
   else if(a.link)i.append(h('span.glyph.letter',{},[...a.name][0].toUpperCase()));
   else i.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true">${ART[a.id]()}</svg>`;
@@ -353,6 +369,7 @@ function renderHome(){
 let battery='';
 function timeStr(d=new Date()){const m=String(d.getMinutes()).padStart(2,'0');return(S.h24?String(d.getHours()).padStart(2,'0'):d.getHours()%12||12)+':'+m}
 const dateStr=()=>new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+const greeting=()=>{const n=new Date().getHours();return n<12?'Good morning':n<18?'Good afternoon':'Good evening'};
 function clockFace(){
   if(S.clock==='stack'){const[a,b]=timeStr().split(':');return h('div.stack',{},h('div.big',{},a.padStart(2,'0')),h('div.big',{},b))}
   if(S.clock==='analog'){
@@ -365,7 +382,7 @@ function clockFace(){
 }
 function renderWidgets(){
   const w=S.widgets,list=[];
-  if(w.clock)list.push(h('button.w.wide.glass',{onclick:()=>open('clock')},h('small',{},'Hello, '+S.name),clockFace(),h('div.sub',{},dateStr())));
+  if(w.clock)list.push(h('button.w.wide.glass',{onclick:()=>open('clock')},h('small',{},greeting()+(S.name?', '+S.name:'')),clockFace(),h('div.sub',{},dateStr())));
   if(w.weather)list.push(h('button.w.glass',{onclick:weatherEdit},h('small',{},S.city||'Weather'),h('b',{},S.temp?S.temp+'°':'Set ›'),h('small',{},S.temp?'entered by you':'tap to enter')));
   if(w.battery)list.push(h('div.w.glass',{},h('small',{},'Battery'),h('b',{},battery||'—'),h('small',{},navigator.onLine?'online':'offline')));
   if(w.note)list.push(h('button.w.wide.glass',{onclick:()=>open('note')},h('small',{},'Latest note'),h('div',{},S.note.trim().split('\n')[0].slice(0,80)||'Tap to write something')));
@@ -406,7 +423,7 @@ const VIEWS={
     const list=h('div',{style:'display:flex;flex-direction:column;gap:8px;flex:1'});
     const paint=()=>{list.replaceChildren(...S.chat.map(m=>h(m.me?'div.msg.me':'div.msg',{},m.t)));body.scrollTop=body.scrollHeight};
     const inp=h('input.grow',{type:'text',placeholder:'Message…',maxLength:300});
-    const reply=t=>/time/i.test(t)?'It is '+timeStr()+'.':/date|day/i.test(t)?dateStr()+'.':/theme|colou?r|look/i.test(t)?'Open Customize to change colours, icons, wallpaper and more.':/^(hi|hey|hello)\b/i.test(t)?'Hello, '+S.name+'.':'Noted. I’m a simple on-device bot, so I only know the time, date and themes.';
+    const reply=t=>/time/i.test(t)?'It is '+timeStr()+'.':/date|day/i.test(t)?dateStr()+'.':/theme|colou?r|look/i.test(t)?'Open Customize to change colours, icons, wallpaper and more.':/^(hi|hey|hello)\b/i.test(t)?'Hello.':'Noted. I’m a simple on-device bot, so I only know the time, date and themes.';
     const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';S.chat.push({me:1,t},{t:reply(t)});S.chat=S.chat.slice(-60);save();paint()};
     inp.onkeydown=e=>{if(e.key==='Enter')send()};
     body.append(list,h('div.row',{},inp,h('button.btn.go',{onclick:send},'Send')));paint();
@@ -557,8 +574,8 @@ function settings(body){
   body.append(
     card('Themes',h('div.row',{},Object.keys(THEMES).map(n=>h(S.theme===n?'button.btn.on':'button.btn',{onclick:()=>{Object.assign(S,THEMES[n],{theme:n});refresh();redraw()}},n)))),
     card('Colors',color('Accent','a'),color('Second accent','b'),color('Background','bg'),color('Text','fg')),
-    card('Wallpaper',select('Style','wall',['aurora','stars','grid','rain','solid','photo']),check('Animate',S,'animate'),line('Your photo',photo)),
-    card('Icons & layout',select('Icon style','style',['glass','neon','solid']),select('Icon shape','shape',['squircle','circle','square','hex']),range('Icon size','icon',44,72),range('Columns','cols',3,5),check('App names',S,'labels'),range('Corner roundness','r',0,34),range('Glass blur','blur',0,40),range('Animation time','speed',0,.8,.05),select('Font','font',Object.keys(FONTS))),
+    card('Wallpaper',select('Style','wall',['carbon','aurora','stars','grid','rain','solid','photo']),check('Animate',S,'animate'),line('Your photo',photo)),
+    card('Icons & layout',select('Icon style','style',['matte','glass','neon','solid']),select('Icon shape','shape',['squircle','circle','square','hex']),range('Icon size','icon',44,72),range('Columns','cols',3,5),check('App names',S,'labels'),range('Corner roundness','r',0,34),range('Glass blur','blur',0,40),range('Animation time','speed',0,.8,.05),select('Font','font',Object.keys(FONTS))),
     card('Clock & widgets',select('Clock style','clock',['line','stack','analog']),check('24-hour time',S,'h24'),check('Clock widget',S.widgets,'clock'),check('Weather widget',S.widgets,'weather'),check('Battery widget',S.widgets,'battery'),check('Note widget',S.widgets,'note')),
     card('Apps',h('div.row',{},pick,h('button.btn',{onclick:()=>{goHome();setEdit(true)}},'Rearrange')),editor),
     card('Add a website shortcut',ln,lu,h('button.btn.go',{onclick:addLink},'Add')),
@@ -584,12 +601,12 @@ function panel(){
   p.replaceChildren(
     h('div.line',{},h('b',{},dateStr()),h('button.btn',{onclick:()=>p.hidden=true,'aria-label':'Close quick settings'},'✕')),
     h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:10px'},
-      toggle('🔊 Sound',S.sound,()=>{S.sound=!S.sound;if(!S.sound)stopApp()}),
-      toggle('✨ Animation',S.animate,()=>S.animate=!S.animate),
-      toggle('🔦 Flashlight',torch,()=>{torch=!torch;$('#phone').style.boxShadow=torch?'inset 0 0 0 999px #fff':''}),
-      h('button.btn',{onclick:()=>{p.hidden=true;lock()}},'🔒 Lock'),
-      h('button.btn',{onclick:()=>open('gear')},'🎨 Customize'),
-      h('button.btn',{onclick:()=>{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch(()=>toast('Full screen is not available here'));if(!el.requestFullscreen)toast('Use “Add to Home Screen” for full screen')}},'⛶ Full screen')),
+      toggle('Sound',S.sound,()=>{S.sound=!S.sound;if(!S.sound)stopApp()}),
+      toggle('Animation',S.animate,()=>S.animate=!S.animate),
+      toggle('Flashlight',torch,()=>{torch=!torch;$('#phone').style.boxShadow=torch?'inset 0 0 0 999px #fff':''}),
+      h('button.btn',{onclick:()=>{p.hidden=true;lock()}},'Lock'),
+      h('button.btn',{onclick:()=>open('gear')},'Customize'),
+      h('button.btn',{onclick:()=>{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch(()=>toast('Full screen is not available here'));if(!el.requestFullscreen)toast('Use “Add to Home Screen” for full screen')}},'Full screen')),
     h('label.card',{},h('h2',{},'Brightness'),h('input',{type:'range',min:30,max:100,value:S.bright,style:'width:100%',oninput:e=>{S.bright=+e.target.value;apply();save()}})),
     h('div.sub',{},'Flashlight lights up the screen.'));
   if(torch)p.append(h('button.btn.go',{onclick:()=>{torch=false;$('#phone').style.boxShadow='';panel()}},'Turn flashlight off'));
